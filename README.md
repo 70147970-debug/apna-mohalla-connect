@@ -60,6 +60,7 @@ npm install
 npm run db:setup          # creates database, tables, admin user, sample services
 npm run seed:demo          # optional: adds demo residents, complaints, announcements (remove: npm run seed:demo -- --remove)
 npm run dev               # API on http://localhost:5000
+npm test                  # in a second terminal while the API runs: end-to-end API checks
 ```
 
 ### 3. Frontend
