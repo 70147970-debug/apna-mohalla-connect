@@ -117,4 +117,4 @@ All routes are under `/api`. Every route except register and login needs the hea
 ## UI design (Figma)
 
 The screen designs live in Figma: https://www.figma.com/design/KUYcRjt8uLImP3Yu3nGzq6
-They were captured from the running app (desktop, 1440 px) with demo data loaded, as editable frames grouped into Authentication, Core screens and Services & management.
+They were captured from the running app with demo data loaded, as editable frames: desktop screens (1440 px) grouped into Authentication, Core screens and Services & management, plus a Mobile section with 9 phone screens (375 px) from the resident's view.
