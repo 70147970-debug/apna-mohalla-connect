@@ -12,7 +12,7 @@ Mobile Application Development project.
 |---|---|
 | Qamar Nawaz | 70147970 |
 | Haseeb ur Rehman | 70149339 |
-| Abdul Moeed | |
+| Abdul Moeed | 7014780 |
 
 | Layer | Tech |
 |---|---|
