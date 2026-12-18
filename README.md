@@ -14,6 +14,14 @@ Mobile Application Development project.
 | Haseeb ur Rehman | 70149339 |
 | Abdul Moeed | 7014780 |
 
+### Contributions
+
+Each member writes their own line here from their GitHub account.
+
+- **Qamar Nawaz:** project setup, Express API and MySQL database, React web app, role-based login, Android app (Capacitor).
+- **Haseeb ur Rehman:** _(Haseeb: describe your work here)_
+- **Abdul Moeed:** _(Abdul Moeed: describe your work here)_
+
 | Layer | Tech |
 |---|---|
 | Frontend | React 18 (Vite), React Router, Axios |
