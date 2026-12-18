@@ -22,7 +22,10 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+// The website, plus the Android app (Capacitor serves the app from http://localhost on the phone)
+app.use(cors({
+  origin: [process.env.CLIENT_URL || 'http://localhost:5173', 'http://localhost', 'https://localhost', 'capacitor://localhost'],
+}));
 app.use(express.json());
 app.use(morgan('dev'));
 

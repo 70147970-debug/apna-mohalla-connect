@@ -88,6 +88,16 @@ Without these settings the app still works; notifications just appear in the in-
 3. **Server:** under Project settings → Service accounts, click **Generate new private key**. Save the JSON as `server/firebase-service-account.json` (it is git-ignored) and set `FIREBASE_SERVICE_ACCOUNT_PATH=./firebase-service-account.json` in `server/.env`.
 4. Restart both servers. On the Notifications page, click **Enable**.
 
+### 5. Android app (optional)
+The same React app is packaged as an Android app with [Capacitor](https://capacitorjs.com); the project lives in `client/android`. It talks to the same Express server, so keep the backend running.
+
+```bash
+cd client
+npm run build:android     # builds the web app for Android and copies it into client/android
+npm run android           # same, then opens the project in Android Studio
+```
+In Android Studio, pick an emulator and press **Run ▶**. The app reaches the laptop's server at `http://10.0.2.2:5000/api` (the emulator's name for the laptop). To use a real phone on the same Wi-Fi, set `VITE_API_URL` in `client/.env.android` to `http://<laptop-ip>:5000/api` and run `npm run build:android` again. Web push notifications don't work inside the Android app; notifications still appear in the in-app 🔔 list.
+
 ## API reference
 
 All routes are under `/api`. Every route except register and login needs the header `Authorization: Bearer <token>`.

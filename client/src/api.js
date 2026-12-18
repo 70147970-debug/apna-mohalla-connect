@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: '/api' });
+// Web: '/api' goes through the Vite proxy. Android app: VITE_API_URL points at the laptop's server.
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // Attach the JWT to every request
 api.interceptors.request.use((config) => {
