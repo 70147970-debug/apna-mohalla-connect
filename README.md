@@ -19,7 +19,7 @@ Mobile Application Development project.
 Each member writes their own line here from their GitHub account.
 
 - **Qamar Nawaz:** project setup, Express API and MySQL database, React web app, role-based login, Android app (Capacitor).
-- **Haseeb ur Rehman:** _(Haseeb: describe your work here)_
+- **Haseeb ur Rehman:** Android app setup and build guide (docs/ANDROID.md): running the app on the emulator, building the APK, using a real phone, and troubleshooting.
 - **Abdul Moeed:** _(Abdul Moeed: describe your work here)_
 
 | Layer | Tech |
