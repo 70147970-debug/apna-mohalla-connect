@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api';
 
 // Loads a list from the API and exposes helpers to refresh or patch it locally
@@ -69,3 +70,13 @@ export const formatDate = (d) =>
 export const formData = (e) => Object.fromEntries(new FormData(e.currentTarget));
 
 export const titleCase = (s) => String(s).replace('_', ' ').replace(/^\w/, (c) => c.toUpperCase());
+
+// Number tile on the dashboards
+export function Stat({ label, value, to, tone = '' }) {
+  return (
+    <Link to={to} className={`stat ${tone}`}>
+      <span className="stat-value">{value ?? '–'}</span>
+      <span className="stat-label">{label}</span>
+    </Link>
+  );
+}

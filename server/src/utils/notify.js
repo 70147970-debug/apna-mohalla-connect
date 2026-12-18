@@ -71,12 +71,21 @@ export async function notifyUsers(userIds, { title, body, link = '/' }) {
 
 export const pushEnabled = () => Boolean(messaging);
 
-export async function notifyAdmins(payload) {
-  const [rows] = await pool.query(`SELECT id FROM users WHERE role = 'admin' AND status = 'active'`);
-  return notifyUsers(rows.map((r) => r.id), payload);
+// The helpers below only reach people in ONE society. They never throw.
+async function notifyWhere(where, params, payload) {
+  try {
+    const [rows] = await pool.query(`SELECT id FROM users WHERE status = 'active' AND ${where}`, params);
+    return notifyUsers(rows.map((r) => r.id), payload);
+  } catch (err) {
+    console.error('notify failed:', err.message);
+  }
 }
 
-export async function notifyAllResidents(payload) {
-  const [rows] = await pool.query(`SELECT id FROM users WHERE role = 'resident' AND status = 'active'`);
-  return notifyUsers(rows.map((r) => r.id), payload);
-}
+export const notifyAdmins = (societyId, payload) =>
+  notifyWhere(`role = 'admin' AND society_id = ?`, [societyId], payload);
+
+export const notifyAllResidents = (societyId, payload) =>
+  notifyWhere(`role = 'resident' AND society_id = ?`, [societyId], payload);
+
+/** System administrator(s): told about new society-owner registrations. */
+export const notifySuperadmins = (payload) => notifyWhere('is_superadmin = TRUE', [], payload);

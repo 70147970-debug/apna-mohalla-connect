@@ -39,14 +39,20 @@ if (already.length) {
   process.exit(0);
 }
 
+const [[society]] = await conn.query('SELECT id FROM societies ORDER BY id LIMIT 1');
+if (!society) {
+  console.log('No society found. Run npm run db:setup (or npm run db:migrate) first.');
+  await conn.end();
+  process.exit(1);
+}
 const hash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
 const ids = [];
 for (const [i, [name, email, phone, block, house, family]] of residents.entries()) {
   const status = i === residents.length - 1 ? 'pending' : 'active'; // one awaiting approval
   const [r] = await conn.query(
-    `INSERT INTO users (name, email, phone, password_hash, role, block, house_no, family_members, status, created_at)
-     VALUES (?, ?, ?, ?, 'resident', ?, ?, ?, ?, NOW() - INTERVAL ? DAY)`,
-    [name, email, phone, hash, block, house, family, status, 40 - i * 7]
+    `INSERT INTO users (name, email, phone, password_hash, role, society_id, block, house_no, family_members, status, created_at)
+     VALUES (?, ?, ?, ?, 'resident', ?, ?, ?, ?, ?, NOW() - INTERVAL ? DAY)`,
+    [name, email, phone, hash, society.id, block, house, family, status, 40 - i * 7]
   );
   ids.push(r.insertId);
 }
@@ -89,12 +95,12 @@ const announcements = [
 ];
 for (const [title, body, pinned, daysAgo] of announcements) {
   await conn.query(
-    'INSERT INTO announcements (title, body, is_pinned, created_by, created_at) VALUES (?, ?, ?, ?, NOW() - INTERVAL ? DAY)',
-    [title, body, pinned, admin?.id ?? null, daysAgo]
+    'INSERT INTO announcements (title, body, is_pinned, created_by, society_id, created_at) VALUES (?, ?, ?, ?, ?, NOW() - INTERVAL ? DAY)',
+    [title, body, pinned, admin?.id ?? null, society.id, daysAgo]
   );
 }
 
-const [services] = await conn.query('SELECT id FROM services ORDER BY id LIMIT 3');
+const [services] = await conn.query('SELECT id FROM services WHERE society_id = ? ORDER BY id LIMIT 3', [society.id]);
 const bookings = [
   [services[0], ayesha, 2, 'Please come in the morning.', 'requested'],
   [services[1], bilal, 1, null, 'confirmed'],

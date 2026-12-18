@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Alert, Badge, Empty, PageHeader, formData, formatDate, useList } from '../components/ui';
 
 export default function Services() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isMember, isStaff } = useAuth();
   const services = useList('/services');
   const bookings = useList('/services/bookings');
   const [showForm, setShowForm] = useState(false);
@@ -65,7 +65,7 @@ export default function Services() {
     <>
       <PageHeader
         title="Community Services"
-        subtitle={isAdmin ? 'Manage the service directory and bookings' : 'Trusted service providers for residents'}
+        subtitle={isAdmin ? 'Manage the service directory and bookings' : isStaff ? 'Service directory and bookings (view only)' : 'Trusted service providers for residents'}
         action={isAdmin && (
           <button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}>{showForm ? 'Cancel' : '+ Add service'}</button>
         )}
@@ -115,7 +115,7 @@ export default function Services() {
                       <button type="button" className="btn btn-ghost small" onClick={() => setBooking(null)}>Cancel</button>
                     </div>
                   </form>
-                ) : (
+                ) : isMember && (
                   <button className="btn small" onClick={() => setBooking(s.id)}>Book</button>
                 )}
               </article>
@@ -125,23 +125,23 @@ export default function Services() {
       ))}
 
       <section className="card">
-        <h2>{isAdmin ? 'All bookings' : 'My bookings'}</h2>
+        <h2>{isStaff ? 'All bookings' : 'My bookings'}</h2>
         {bookings.items.length === 0 ? <p className="muted">No bookings yet.</p> : (
           <div className="table-wrap">
             <table className="responsive">
-              <thead><tr><th>Service</th>{isAdmin && <th>Resident</th>}<th>Date</th><th>Notes</th><th>Status</th><th /></tr></thead>
+              <thead><tr><th>Service</th>{isStaff && <th>Resident</th>}<th>Date</th><th>Notes</th><th>Status</th><th /></tr></thead>
               <tbody>
                 {bookings.items.map((b) => (
                   <tr key={b.id}>
                     <td data-label="Service">{b.service_name}</td>
-                    {isAdmin && <td data-label="Resident">{b.resident_name} <small className="muted">#{b.house_no}</small></td>}
+                    {isStaff && <td data-label="Resident">{b.resident_name} <small className="muted">#{b.house_no}</small></td>}
                     <td data-label="Date">{formatDate(b.requested_date)}</td>
                     <td data-label="Notes">{b.notes || '—'}</td>
                     <td data-label="Status"><Badge value={b.status} /></td>
                     <td className="actions">
                       {isAdmin && b.status === 'requested' && <button className="btn btn-primary small" onClick={() => setBookingStatus(b, 'confirmed')}>Confirm</button>}
                       {isAdmin && b.status === 'confirmed' && <button className="btn btn-primary small" onClick={() => setBookingStatus(b, 'completed')}>Done</button>}
-                      {['requested', 'confirmed'].includes(b.status) && <button className="btn btn-ghost small" onClick={() => setBookingStatus(b, 'cancelled')}>Cancel</button>}
+                      {(isAdmin || isMember) && ['requested', 'confirmed'].includes(b.status) && <button className="btn btn-ghost small" onClick={() => setBookingStatus(b, 'cancelled')}>Cancel</button>}
                     </td>
                   </tr>
                 ))}

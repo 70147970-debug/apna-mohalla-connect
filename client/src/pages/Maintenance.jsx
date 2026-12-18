@@ -7,7 +7,7 @@ const TYPES = ['plumbing', 'electrical', 'carpentry', 'painting', 'cleaning', 'a
 const STATUSES = ['pending', 'scheduled', 'in_progress', 'completed', 'rejected'];
 
 export default function Maintenance() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isMember, isStaff } = useAuth();
   const [filter, setFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
@@ -52,8 +52,8 @@ export default function Maintenance() {
     <>
       <PageHeader
         title="Maintenance Requests"
-        subtitle={isAdmin ? 'Schedule and assign maintenance work' : 'Request repairs and upkeep for your home'}
-        action={!isAdmin && (
+        subtitle={isAdmin ? 'Schedule and assign maintenance work' : isStaff ? 'Maintenance work across your society (view only)' : 'Request repairs and upkeep for your home'}
+        action={isMember && (
           <button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}>
             {showForm ? 'Cancel' : '+ New request'}
           </button>
@@ -95,7 +95,7 @@ export default function Maintenance() {
               <p className="meta">
                 {titleCase(m.type)} · Requested {formatDate(m.created_at)}
                 {m.preferred_date && ` · Preferred ${formatDate(m.preferred_date)}`}
-                {isAdmin && ` · ${m.resident_name}, House ${m.house_no}`}
+                {isStaff && ` · ${m.resident_name}, House ${m.house_no}`}
               </p>
               <p>{m.description}</p>
               {!isAdmin && (m.scheduled_date || m.assigned_to || m.admin_remarks) && (
@@ -115,7 +115,7 @@ export default function Maintenance() {
                   <button className="btn btn-primary">Update</button>
                   <button type="button" className="btn btn-ghost" onClick={() => cancel(m.id)}>Delete</button>
                 </form>
-              ) : m.status === 'pending' && (
+              ) : isMember && m.status === 'pending' && (
                 <button className="btn btn-ghost small" onClick={() => cancel(m.id)}>Cancel request</button>
               )}
             </article>

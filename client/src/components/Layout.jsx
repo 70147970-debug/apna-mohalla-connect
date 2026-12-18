@@ -4,17 +4,23 @@ import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import { onForegroundMessage } from '../firebase';
 
+// `roles` limits a link to those DB roles; `superadmin` to the system administrator
 const NAV = [
   { to: '/', label: 'Dashboard', icon: '🏠', end: true },
   { to: '/announcements', label: 'Announcements', icon: '📢' },
   { to: '/complaints', label: 'Complaints', icon: '📝' },
   { to: '/maintenance', label: 'Maintenance', icon: '🛠️' },
   { to: '/services', label: 'Community Services', icon: '🤝' },
-  { to: '/residents', label: 'Residents', icon: '👥', adminOnly: true },
+  { to: '/residents', label: 'Residents', icon: '👥', roles: ['admin', 'owner'] },
+  { to: '/administrators', label: 'Administrators', icon: '🛡️', roles: ['owner'] },
+  { to: '/society', label: 'Society Profile', icon: '🏘️', roles: ['owner'] },
+  { to: '/owner-requests', label: 'Owner Verification', icon: '✅', superadmin: true },
 ];
 
+const ROLE_NAME = { admin: 'Society Administrator', owner: 'Society Owner' };
+
 export default function Layout() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isSuperadmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,7 +51,7 @@ export default function Layout() {
           </div>
         </div>
         <nav>
-          {NAV.filter((n) => !n.adminOnly || isAdmin).map((n) => (
+          {NAV.filter((n) => (!n.roles || n.roles.includes(user.role)) && (!n.superadmin || isSuperadmin)).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
               <span aria-hidden>{n.icon}</span> {n.label}
             </NavLink>
@@ -55,7 +61,7 @@ export default function Layout() {
           <NavLink to="/profile" className="nav-link">
             <span aria-hidden>👤</span> My Profile
           </NavLink>
-          <button className="nav-link as-button" onClick={() => { logout(); navigate('/login'); }}>
+          <button className="nav-link as-button" onClick={() => { logout(); navigate('/welcome'); }}>
             <span aria-hidden>🚪</span> Log out
           </button>
         </div>
@@ -68,7 +74,9 @@ export default function Layout() {
           <div className="topbar-user">
             <strong>{user.name}</strong>
             <small className="muted">
-              {isAdmin ? 'Society Admin' : `House ${user.house_no}${user.block ? `, Block ${user.block}` : ''}`}
+              {ROLE_NAME[user.role]
+                ? `${ROLE_NAME[user.role]}${user.society_name ? ` · ${user.society_name}` : ''}`
+                : `House ${user.house_no}${user.block ? `, Block ${user.block}` : ''}`}
             </small>
           </div>
           <NavLink to="/notifications" className="icon-btn bell" aria-label={`${unread} unread notifications`}>

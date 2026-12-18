@@ -193,6 +193,72 @@ tr:last-child td { border-bottom: 0; }
 .auth-card.wide { max-width: 560px; }
 .auth-card .form { text-align: left; margin: 18px 0 14px; }
 .auth-card h1 { font-size: 1.4rem; }
+.auth-card > .btn { width: 100%; justify-content: center; }
+.form-row-end { display: flex; justify-content: flex-end; margin-top: -6px; }
+.form-section { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.role-pill {
+  display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; padding: 5px 12px;
+  border-radius: 999px; background: var(--green-50); color: var(--green-700); font-size: 0.8rem; font-weight: 600;
+}
+
+/* Role selection */
+.role-select { width: 100%; max-width: 1040px; text-align: center; color: #fff; }
+.role-select h1 { font-size: clamp(1.4rem, 3.2vw, 2rem); margin: 4px 0 6px; animation: fade-up 0.4s ease both; }
+.role-select > .muted { color: #cfe3da; margin-bottom: 28px; animation: fade-up 0.4s 0.05s ease both; }
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+.role-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px;
+  background: var(--card); color: var(--ink); border-radius: 16px; border: 2px solid transparent;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); cursor: pointer; outline: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  animation: fade-up 0.45s ease both;
+}
+.role-card:hover { transform: translateY(-4px); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24); }
+.role-card:focus-visible { border-color: var(--amber); }
+.role-card.selected { border-color: var(--green-600); box-shadow: 0 0 0 4px rgba(244, 183, 64, 0.55), 0 18px 48px rgba(0, 0, 0, 0.24); }
+.role-card h2 { font-size: 1.15rem; margin: 4px 0 0; }
+.role-card p { color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; flex: 1; margin: 0; }
+.role-icon {
+  width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--green-50); color: var(--green-700); transition: background 0.18s, color 0.18s;
+}
+.role-card.selected .role-icon { background: var(--green-700); color: #fff; }
+.role-check {
+  position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--green-700); color: #fff; animation: pop 0.2s ease both;
+}
+.role-cta { justify-content: center; margin-top: 6px; width: 100%; }
+.btn-outline { background: transparent; border-color: var(--green-700); color: var(--green-700); }
+.btn-outline:hover { background: var(--green-50); }
+
+/* Owner screens */
+.society-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.society-banner h2 { margin: 0 0 4px; }
+.society-banner p { margin: 0; display: flex; align-items: center; gap: 4px; }
+.mini { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mini:last-child { border-bottom: 0; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 8px 0 12px; font-size: 0.92rem; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; }
+
+/* Loading + motion */
+.spinner {
+  display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.fade-in { animation: fade-up 0.35s ease both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .role-card, .role-select h1, .role-select > .muted, .fade-in, .role-check { animation: none; }
+  .role-card:hover { transform: none; }
+}
+@media (max-width: 860px) {
+  .role-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+  .role-card { padding: 20px 18px; }
+}
 
 /* ---------- Mobile ---------- */
 @media (max-width: 860px) {

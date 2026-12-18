@@ -2,19 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
-import { PageHeader, formatDate } from '../components/ui';
+import { PageHeader, Stat, formatDate } from '../components/ui';
+import OwnerDashboard from './OwnerDashboard';
 
-function Stat({ label, value, to, tone = '' }) {
-  return (
-    <Link to={to} className={`stat ${tone}`}>
-      <span className="stat-value">{value ?? '–'}</span>
-      <span className="stat-label">{label}</span>
-    </Link>
-  );
+
+// Members and administrators share this dashboard; owners get their own overview
+export default function Dashboard() {
+  const { isOwner } = useAuth();
+  return isOwner ? <OwnerDashboard /> : <MemberAdminDashboard />;
 }
 
-export default function Dashboard() {
-  const { user, isAdmin } = useAuth();
+function MemberAdminDashboard() {
+  const { user, isAdmin, isSuperadmin } = useAuth();
   const [stats, setStats] = useState(null);
   const [news, setNews] = useState([]);
 
@@ -34,6 +33,7 @@ export default function Dashboard() {
       />
 
       <div className="stats">
+        {isSuperadmin && stats?.pendingOwners > 0 && <Stat label="Owners to verify" value={stats.pendingOwners} to="/owner-requests" tone="warn" />}
         {isAdmin && <Stat label="Pending approvals" value={stats?.residents?.pending} to="/residents" tone="warn" />}
         {isAdmin && <Stat label="Active residents" value={stats?.residents?.active} to="/residents" />}
         <Stat label="Open complaints" value={c.open} to="/complaints" tone="warn" />

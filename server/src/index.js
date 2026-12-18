@@ -12,6 +12,9 @@ import announcementRoutes from './routes/announcements.js';
 import serviceRoutes from './routes/services.js';
 import notificationRoutes from './routes/notifications.js';
 import dashboardRoutes from './routes/dashboard.js';
+import societyRoutes from './routes/societies.js';
+import adminRoutes from './routes/admins.js';
+import ownerRoutes from './routes/owners.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing. Copy .env.example to .env and fill it in.');
@@ -32,6 +35,9 @@ app.use('/api/announcements', announcementRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/societies', societyRoutes);
+app.use('/api/admins', adminRoutes);
+app.use('/api/owners', ownerRoutes);
 
 app.use((_req, res) => res.status(404).json({ message: 'Route not found' }));
 

@@ -8,7 +8,7 @@ const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 const PRIORITIES = ['low', 'medium', 'high'];
 
 export default function Complaints() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isMember, isStaff } = useAuth();
   const [filter, setFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
@@ -52,8 +52,8 @@ export default function Complaints() {
     <>
       <PageHeader
         title="Complaints"
-        subtitle={isAdmin ? 'Review and resolve resident complaints' : 'Report an issue to the society management'}
-        action={!isAdmin && (
+        subtitle={isAdmin ? 'Review and resolve resident complaints' : isStaff ? 'Complaints across your society (view only)' : 'Report an issue to the society management'}
+        action={isMember && (
           <button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}>
             {showForm ? 'Cancel' : '+ New complaint'}
           </button>
@@ -96,7 +96,7 @@ export default function Complaints() {
               </div>
               <p className="meta">
                 {titleCase(c.category)} · {formatDate(c.created_at)}
-                {isAdmin && ` · ${c.resident_name}, House ${c.house_no}`}
+                {isStaff && ` · ${c.resident_name}, House ${c.house_no}`}
               </p>
               <p>{c.description}</p>
               {c.admin_remarks && !isAdmin && <p className="remarks"><strong>Admin:</strong> {c.admin_remarks}</p>}
@@ -109,7 +109,7 @@ export default function Complaints() {
                   <button className="btn btn-primary">Update</button>
                   <button type="button" className="btn btn-ghost" onClick={() => withdraw(c.id)}>Delete</button>
                 </form>
-              ) : c.status === 'open' && (
+              ) : isMember && c.status === 'open' && (
                 <button className="btn btn-ghost small" onClick={() => withdraw(c.id)}>Withdraw</button>
               )}
             </article>

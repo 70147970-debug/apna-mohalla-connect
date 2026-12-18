@@ -2,21 +2,38 @@
 CREATE DATABASE IF NOT EXISTS apna_mohalla CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE apna_mohalla;
 
--- Residents and admins (resident records live here)
+-- Each society (mohalla) using the app. A new one starts "pending" until a system
+-- administrator verifies the owner's details.
+CREATE TABLE IF NOT EXISTS societies (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(150) NOT NULL,
+  address      VARCHAR(255),
+  registry_no  VARCHAR(100),          -- property / society registration number (owner verification)
+  owner_cnic   VARCHAR(20),           -- owner's CNIC (owner verification)
+  status       ENUM('pending','active','rejected') NOT NULL DEFAULT 'pending',
+  created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Everyone who can log in. role: resident = Society Member, owner = Society Owner,
+-- admin = Society Administrator. is_superadmin marks the system administrator, who
+-- verifies new society owners.
 CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL UNIQUE,
   phone         VARCHAR(20),
   password_hash VARCHAR(255) NOT NULL,
-  role          ENUM('admin','resident') NOT NULL DEFAULT 'resident',
+  role          ENUM('admin','resident','owner') NOT NULL DEFAULT 'resident',
+  society_id    INT NULL,
+  is_superadmin BOOLEAN NOT NULL DEFAULT FALSE,
   block         VARCHAR(20),
   house_no      VARCHAR(20),
   family_members TINYINT UNSIGNED DEFAULT 1,
   status        ENUM('pending','active','inactive') NOT NULL DEFAULT 'pending',
   fcm_token     VARCHAR(512),
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (society_id) REFERENCES societies(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS complaints (
@@ -56,10 +73,12 @@ CREATE TABLE IF NOT EXISTS announcements (
   title       VARCHAR(150) NOT NULL,
   body        TEXT NOT NULL,
   is_pinned   BOOLEAN NOT NULL DEFAULT FALSE,
+  society_id  INT NULL,
   created_by  INT,
   expires_at  DATE,
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (society_id) REFERENCES societies(id) ON DELETE CASCADE
 );
 
 -- Community services directory (plumber, electrician, doctor, tutor...)
@@ -72,7 +91,9 @@ CREATE TABLE IF NOT EXISTS services (
   description     TEXT,
   available_hours VARCHAR(100),
   is_active       BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  society_id      INT NULL,
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (society_id) REFERENCES societies(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS service_bookings (

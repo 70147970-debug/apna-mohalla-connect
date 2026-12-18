@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api';
+import { useAuth } from '../context/AuthContext';
 import { Alert, Badge, Empty, PageHeader, formData, formatDate, useList } from '../components/ui';
 
 export default function Residents() {
+  const { isAdmin } = useAuth();
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(null);
@@ -29,6 +31,17 @@ export default function Residents() {
     }
   }
 
+  // Member forgot their password: give them a temporary one to change from My Profile
+  async function resetPassword(r) {
+    if (!confirm(`Give ${r.name} a new temporary password?`)) return;
+    try {
+      const { data } = await api.post(`/residents/${r.id}/reset-password`);
+      prompt(`Temporary password for ${r.name}. Share it with them privately; they should change it from My Profile.`, data.temporaryPassword);
+    } catch (err) {
+      alert(errorMessage(err));
+    }
+  }
+
   async function remove(r) {
     if (!confirm(`Permanently delete ${r.name} and all their complaints and requests?`)) return;
     await api.delete(`/residents/${r.id}`);
@@ -37,7 +50,10 @@ export default function Residents() {
 
   return (
     <>
-      <PageHeader title="Resident Records" subtitle="Approve registrations and keep resident details up to date" />
+      <PageHeader
+        title="Resident Records"
+        subtitle={isAdmin ? 'Approve registrations and keep resident details up to date' : 'Members of your society (view only)'}
+      />
 
       <div className="filters">
         <input className="search" placeholder="Search name, email, house, phone…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -81,10 +97,13 @@ export default function Residents() {
                   <td data-label="Joined">{formatDate(r.created_at)}</td>
                   <td data-label="Status"><Badge value={r.status} /></td>
                   <td className="actions">
+                    {isAdmin && <>
                     {r.status !== 'active' && <button className="btn btn-primary small" onClick={() => setResidentStatus(r, 'active')}>{r.status === 'pending' ? 'Approve' : 'Activate'}</button>}
                     {r.status === 'active' && <button className="btn btn-ghost small" onClick={() => setResidentStatus(r, 'inactive')}>Deactivate</button>}
                     <button className="btn btn-ghost small" onClick={() => setEditing(r.id)}>Edit</button>
+                    <button className="btn btn-ghost small" onClick={() => resetPassword(r)}>Reset password</button>
                     <button className="btn btn-ghost small danger" onClick={() => remove(r)}>Delete</button>
+                    </>}
                   </td>
                 </tr>
               ))}

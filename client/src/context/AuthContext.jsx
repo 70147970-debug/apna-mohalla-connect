@@ -28,8 +28,10 @@ export function AuthProvider({ children }) {
     setUser(u);
   }
 
-  async function login(email, password) {
-    const { data } = await api.post('/auth/login', { email, password });
+  // `role` is the screen the user signed in from (member / owner / admin). The server checks
+  // it against the account's real role and refuses a mismatch.
+  async function login(email, password, role) {
+    const { data } = await api.post('/auth/login', { email, password, role });
     localStorage.setItem('token', data.token);
     saveUser(data.user);
     enablePushNotifications();
@@ -46,7 +48,18 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  const value = { user, isAdmin: user?.role === 'admin', login, logout, saveUser };
+  const role = user?.role;
+  const value = {
+    user,
+    isAdmin: role === 'admin',
+    isOwner: role === 'owner',
+    isMember: role === 'resident',
+    isStaff: role === 'admin' || role === 'owner', // can view the whole society
+    isSuperadmin: role === 'admin' && Boolean(user?.is_superadmin),
+    login,
+    logout,
+    saveUser,
+  };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
