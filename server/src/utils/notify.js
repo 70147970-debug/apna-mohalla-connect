@@ -14,6 +14,17 @@ if (saPath && fs.existsSync(saPath)) {
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(fs.readFileSync(saPath, 'utf8'))) });
   messaging = admin.messaging();
   console.log('✔ Firebase Cloud Messaging enabled');
+  // firebase-admin can throw a network error from inside its HTTP/2 connection (outside our
+  // try/catch) when the internet drops. Log it instead of letting it crash the whole API;
+  // anything else still crashes as usual.
+  process.on('uncaughtException', (err) => {
+    if (err?.codePrefix === 'app' && err?.errorInfo?.code === 'app/network-error') {
+      console.warn('FCM network error (push skipped):', err.message);
+      return;
+    }
+    console.error(err);
+    process.exit(1);
+  });
 } else if (saPath) {
   console.warn(`• FCM key file not found at ${saPath} — notifications are saved in-app only`);
 } else {
