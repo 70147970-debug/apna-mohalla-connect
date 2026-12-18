@@ -1,6 +1,18 @@
 # Apna Mohalla Connect
 
-A society management app for handling **complaints, maintenance requests, announcements, resident records and community services**.
+A society management app for handling **complaints, maintenance requests, announcements, resident records and community services**. It runs as a website and as an Android app.
+
+**Repository:** https://github.com/70147970-debug/apna-mohalla-connect
+
+## Team
+
+Mobile Application Development project.
+
+| Name | SAP ID |
+|---|---|
+| Qamar Nawaz | 70147970 |
+| Haseeb ur Rehman | 70149339 |
+| Abdul Moeed | |
 
 | Layer | Tech |
 |---|---|

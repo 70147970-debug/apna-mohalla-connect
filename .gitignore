@@ -6,3 +6,5 @@ firebase-service-account*.json
 .env.local
 .claude/settings.local.json
 .DS_Store
+submission/
+*.pptx
