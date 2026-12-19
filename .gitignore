@@ -8,3 +8,4 @@ firebase-service-account*.json
 .DS_Store
 submission/
 *.pptx
+.claude/
